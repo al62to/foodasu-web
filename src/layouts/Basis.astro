@@ -15,6 +15,7 @@ import Kopf from '../components/Kopf.astro';
 import Fuss from '../components/Fuss.astro';
 import Brotkrumen from '../components/Brotkrumen.astro';
 import { seite } from '../daten/seite.mjs';
+import { csp } from '../daten/csp.mjs';
 import { geruest } from '../daten/startseite.mjs';
 import { metaVon } from '../daten/meta.mjs';
 
@@ -27,6 +28,7 @@ const kanonisch = seite.adresse + adresse;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content={csp} />
     <script is:inline>(function(){var w=document.documentElement;w.classList.add('js');try{if(localStorage.getItem('darstellung')==='dunkel')w.setAttribute('data-modus','dunkel')}catch(f){}})();</script>
     <title>{titel}</title>
     <meta name="description" content={beschreibung} />

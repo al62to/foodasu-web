@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import { setzeSprachen } from './tools/sprache_setzen.mjs';
 import { pruefeSogehtsLinks } from './tools/sogehts_links.mjs';
 import { pruefePreisaussagen } from './tools/preisaussagen.mjs';
+import { cspEintragen } from './tools/csp_hashes.mjs';
 
 // Setzt nach dem Bau das lang-Attribut um fremdsprachige Wörter und Namen (src/daten/sprachen.mjs).
 const sprache = {
@@ -40,6 +41,18 @@ const ohnePreisaussage = {
   },
 };
 
+// Content-Security-Policy (AP-127): trägt die Hashes der eingebetteten Skripte und Stylesheets je Seite in das meta der
+// Layouts ein (src/daten/csp.mjs). Läuft als letzte, nach "sprache", damit die Hashes zum fertigen Text passen.
+const cspHashes = {
+  name: 'csp-hashes',
+  hooks: {
+    'astro:build:done': ({ dir, logger }) => {
+      const { seiten, hashes } = cspEintragen(fileURLToPath(dir));
+      logger.info(`CSP: ${seiten} Seiten, ${hashes} Hashes eingetragen`);
+    },
+  },
+};
+
 // "preserve" hält die bestehende Adresse /datenschutz.html (die App verlinkt sie) und gibt Ordnerseiten als
 // /ordner/ aus.
 // Das Skript der Store-Knöpfe im Grundlayout (AP-124) bleibt eine eigene Datei (sonst bettet Astro es in jede der Seiten
@@ -51,5 +64,5 @@ export default defineConfig({
   build: { format: 'preserve' },
   vite: { build: { assetsInlineLimit: nichtEinbetten } },
   devToolbar: { enabled: false },
-  integrations: [sprache, sogehtsOhneAussen, ohnePreisaussage],
+  integrations: [sprache, sogehtsOhneAussen, ohnePreisaussage, cspHashes],
 });
