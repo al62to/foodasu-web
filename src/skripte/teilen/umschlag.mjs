@@ -126,12 +126,14 @@ const eanOderNull = (wert) => { const t = textOderNull(wert); return typeof t ==
 // Urheber nur als gültige Kennung, sonst der Absender (AP-129, L3); kein Text: null (der Eintrag fällt weg).
 const urheber = (wert, by) => { const t = text(wert); return t === null ? null : istKennung(t) ? t : by; };
 
-// Texte aus dem Link bereinigen (AP-133, L2; Format 3.5, Kern ShareText.clean): C0- und C1-Steuerzeichen werden zu einem
-// Leerzeichen; Richtungs- und Nullbreite-Zeichen (U+200B bis U+200F, U+202A bis U+202E, U+2060 bis U+2064, U+2066 bis
-// U+2069, U+FEFF) fallen weg; mehrere Leerzeichen (nur U+0020) werden eins, vorn und hinten fallen sie weg. Danach erst
-// wird gekürzt. Alles andere bleibt (Emojis, Umlaute, ğ ş ı İ, andere Schriften, andere Leerzeichen wie U+00A0).
-const STEUER = /[\u0000-\u001f\u0080-\u009f]/g;
-const UNSICHTBAR = /[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g;
+// Texte aus dem Link bereinigen (AP-133, L2; Format 3.5, Kern ShareText.clean): C0-Steuerzeichen, U+007F, C1-Steuerzeichen
+// und der Zeilen- und Absatztrenner (U+2028, U+2029) werden zu einem Leerzeichen; Richtungs- und Nullbreite-Zeichen
+// (U+200B, U+200E, U+200F, U+202A bis U+202E, U+2060 bis U+2064, U+2066 bis U+2069, U+061C, U+FEFF) fallen weg; U+200C und
+// U+200D bleiben (Emoji-Folgen, persische Wörter); mehrere Leerzeichen (nur U+0020) werden eins, vorn und hinten fallen
+// sie weg. Danach erst wird gekürzt. Alles andere bleibt (Emojis, Umlaute, ğ ş ı İ, andere Schriften, U+00AD, andere
+// Leerzeichen wie U+00A0).
+const STEUER = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g;
+const UNSICHTBAR = /[\u200b\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\u061c\ufeff]/g;
 export const bereinigen = (wert) => wert.replace(STEUER, ' ').replace(UNSICHTBAR, '').replace(/ {2,}/g, ' ').replace(/^ | $/g, '');
 // Beim Lesen: erst bereinigen, dann auf max kürzen.
 const gekuerzt = (wert, max) => kuerzen(bereinigen(wert), max);

@@ -1,5 +1,5 @@
 {
- "herkunft": "Kopie aus dem App-Repository, kern/testdaten/teilen/link_grenzfaelle.json, Zweig ap-133-zeichen, Stand ab1fc5c (AP-133, L2: Fälle l2_*; vorher main 3686158, AP-128); nicht von Hand ändern, bei neuer Fassung der App neu kopieren (AP-129).",
+ "herkunft": "App kern/testdaten/teilen/link_grenzfaelle.json, Commit 6d1f7be (Branch ap-133-zeichen), gebaut mit tools/teilen/link_grenzfaelle_bauen.py; Kopie unverändert bis auf diesen Kopf",
  "hinweis": "Erzeugt von tools/teilen/link_grenzfaelle_bauen.py (AP-128); nicht von Hand ändern.",
  "faelle": [
   {
@@ -274,11 +274,11 @@
    "absender": "Ayşe İ👩"
   },
   {
-   "name": "l2_verbinder_in_emoji_faellt_weg",
-   "link": "https://foodasu.com/l/#1q1YqU7Iy1FHKVrJSylHSUcpMATJ8MotLUh2Tkg2NjE1MzcwtgOIlQFXmZiYGYKCjlFQJVBaQGJBoYAiUTFSyqobxQMIFiUq1OkpFqRCj84Bi4fnJGal5qZl52YmlaUAdxUApoDFppTk5YDWpSlbR0UqumXkljiADP8yfuPJRQ--H-b2blXQMdIx0DGNjawE",
+   "name": "l2_verbinder_bleibt",
+   "link": "https://foodasu.com/l/#1q1YqU7Iy1FHKVrJSylHSUcpMATJ8MotLUh2Tkg2NjE1MzcwtgOIlQFXmZiYGYKCjlFQJVBaQGJBoYAiUTFSyqobxQMIFiUq1OkpFqRCj84Bi4fnJGal5qZl52YmlaUAdxUApoDFppTk5YDWpSlbR0UqumXkljiADP8yfuPJRQ--H-b2bFW623u551NBzY93NjhvLb7bfbFXSMdAx0jGMja0FAA",
    "erwartet": "ok",
    "eintraege": 1,
-   "text": "👩🍳"
+   "text": "👩\u200d🍳 می\u200cخواهم"
   },
   {
    "name": "l2_notiz_steuerzeichen",
@@ -308,24 +308,24 @@
   },
   {
    "name": "l2_alle_richtungszeichen",
-   "link": "https://foodasu.com/l/#1q1YqU7Iy1FHKVrJSylHSUcpMATJ8MotLUh2Tkg2NjE1MzcwtgOIlQFXmZiYGYKCjlFQJVBaQGJBoYAiUTFSyqobxQMIFiUq1OkpFqRCj84Bi4fnJGal5qZl52YmlaUAdxUApoDFppTk5YDWpSlbR0UqumXkljiADHR81dDs9auhxftTQ6_Kooc_1UUO_26OGVe6PGlZ7PGpY4_moYa3Xo4Z13o8aF_g8alzo-6hxkd-jxsX-jxqXBDxqXBb4qHF50KPGFcGPGleGvN-9P0pJx0DHSMcwNrYWAA",
+   "link": "https://foodasu.com/l/#1q1YqU7Iy1FHKVrJSylHSUcpMATJ8MotLUh2Tkg2NjE1MzcwtgOIlQFXmZiYGYKCjlFQJVBaQGJBoYAiUTFSyqobxQMIFiUq1OkpFqRCj84Bi4fnJGal5qZl52YmlaUAdxUApoDFppTk5YDWpSlbR0UqumXkljiADHR81dDs9auhzftTQ7_KoYZXro4bVbo8a1rg_aljr8ahhneejxgVejxoXej9qXOTzqHGx76PGJX6PGpf5P2pcHvCocUXgo8aVQTfmBL_fvT9KScdAx0jHMDa2FgA",
    "erwartet": "ok",
    "eintraege": 1,
-   "text": "ABCDEFGHIJKLMNOPQRSTZ"
+   "text": "ABCDEFGHIJKLMNOPQRSZ"
   },
   {
    "name": "l2_alle_steuerzeichen_grenzen",
-   "link": "https://foodasu.com/l/#1NY2xDoIwEIbf5eYbKCKYbgxuDmwOlKGFViqkGigmhpC4-By-C0_mUeMtd_f_3_03wwM4Q-iAQw8ItqHhZEevc1WzeJfs0-xAuicqS5MoFIJ6ElbIQkaMTAl8_m-bfJewIAz6F-1IO9_qVjttXScnQxcjWRRjpr4PjAZelnC0zuchUEzbH7U1Zur11awfLbwR7iKGNpjKCnNd3x1ghDGyqlq-",
+   "link": "https://foodasu.com/l/#1NY0xEoIwEEXvsnUKggoOHYWdBZ0FoUggkUiMDgRnHIaRxnPY6jU4CidxwXGb3f3_7d8ObhBRAhVEYICALnDY68bJWOTUX603QbhF3SEVBmtvKQLijljCE-5RNDlE3X-b5SuHnkAtf9EWtcMlL6WV2la8VXjRoIUxqjVmYSREaQo7bV28BLJ2_iPmRlU-DsX4kswpZo-sLhdTaKZO47N6mGl4n6fhY4F4xCc0y_ov",
    "erwartet": "ok",
    "eintraege": 1,
-   "text": "a b c d e f g h i j k"
+   "text": "a b c d e f g h i j k l m n"
   },
   {
    "name": "l2_nachbarn_bleiben",
-   "link": "https://foodasu.com/l/#1q1YqU7Iy1FHKVrJSylHSUcpMATJ8MotLUh2Tkg2NjE1MzcwtgOIlQFXmZiYGYKCjlFQJVBaQGJBoYAiUTFSyqobxQMIFiUq1OkpFqRCj84Bi4fnJGal5qZl52YmlaUAdxUApoDFppTk5YDWpSlbR0UqumXkljiADK-oPLQDCtY8auh41THjUsOJRw_pHjfMfNS69Mefw_iolHQMdIx3D2NhaAA",
+   "link": "https://foodasu.com/l/#1q1YqU7Iy1FHKVrJSylHSUcpMATJ8MotLUh2Tkg2NjE1MzcwtgOIlQFXmZiYGYKCjlFQJVBaQGJBoYAiUTFSyqobxQMIFiUq1OkpFqRCj84Bi4fnJGal5qZl52YmlaUAdxUApoDFppTk5YDWpSlbR0UqumXkljiADKw4tAMK1jxq6HjVMeNSw_lHj_EeNSw_vr1LSMdAx0jGMja0FAA",
    "erwartet": "ok",
    "eintraege": 1,
-   "text": "x\u007f\u00a0\u00a0\u00ad\u200a\u2010\u2028\u202f\u205f\u2065\u061cÿz"
+   "text": "x\u00a0\u00a0\u00ad\u200a\u2010\u202f\u205f\u2065ÿz"
   },
   {
    "name": "l2_erst_bereinigen_dann_kuerzen",
