@@ -235,25 +235,29 @@ export async function pruefeTestfaelle(daten, app) {
 // kann die Seite nicht erreichen (die Adresse führt nicht zu /l/ oder der Server ignoriert die Abfrage): „nur App“.
 // Erwartung je Fall wie in der App: „ok“ (gelesen, mit den Werten des Falls) oder der Fehlercode der App.
 const SEITE_VOR = 'https://foodasu.com/l/#';
+// Seit AP-133 auch Profil-Links der Seite /p/ (Fälle l2_profil_…): dieselbe Regel für `from` und den Namen.
+const SEITE_VOR_PROFIL = 'https://foodasu.com/p/#';
+const seitenVor = (link) => (link.startsWith(SEITE_VOR) ? SEITE_VOR : link.startsWith(SEITE_VOR_PROFIL) ? SEITE_VOR_PROFIL : null);
 
 export async function pruefeGrenzfaelle(daten) {
   const befunde = [];
   const tabelle = [];
   const zahlen = {};
-  if (!Array.isArray(daten.faelle) || daten.faelle.length < 37) befunde.push(`Grenzfälle: mindestens 37 Fälle erwartet, gefunden ${daten.faelle?.length}`);
+  if (!Array.isArray(daten.faelle) || daten.faelle.length < 58) befunde.push(`Grenzfälle: mindestens 58 Fälle erwartet, gefunden ${daten.faelle?.length}`);
   for (const weg of ['strom', 'bibliothek']) {
     setzeWeg(weg);
     let gut = 0;
     let alle = 0;
     for (const fall of daten.faelle ?? []) {
       const melde = (text) => befunde.push(`${weg}: Grenzfall „${fall.name}“: ${text}`);
-      if (!fall.link.startsWith(SEITE_VOR)) {
+      const vor = seitenVor(fall.link);
+      if (vor === null) {
         if (weg === 'strom') tabelle.push([fall.name, fall.erwartet, 'nur App (Adresse)']);
         continue;
       }
       alle += 1;
       const vorher = befunde.length;
-      const gelesen = await lesen(fall.link.slice(SEITE_VOR.length), weg);
+      const gelesen = await lesen(fall.link.slice(vor.length), weg);
       const ergebnis = gelesen.fehler ?? 'ok';
       if (weg === 'strom') tabelle.push([fall.name, fall.erwartet, ergebnis]);
       if (ergebnis !== fall.erwartet) melde(`erwartet ${fall.erwartet}, gefunden ${ergebnis}`);
@@ -263,6 +267,9 @@ export async function pruefeGrenzfaelle(daten) {
         const sollen = [
           ['eintraege', u.e?.length], ['text', e?.[1]], ['menge', e?.[2]], ['einheit', e?.[3]], ['ean', e?.[12]],
           ['statusBy', e?.[9]], ['contentBy', e?.[11]], ['notizen', u.nt?.length ?? 0], ['namen', Object.keys(u.a).length],
+          // L2 (AP-133): bereinigte Texte; Profil: Name und „von“.
+          ['listenname', u.k === 'l' ? u.n : undefined], ['absender', u.a[u.by]], ['notiztext', u.nt?.[0]?.[0]],
+          ['eintragsnotiz', e?.[4]], ['profilname', u.k === 'p' ? u.n : undefined], ['von', u.k === 'p' ? u.from : undefined],
         ];
         for (const [schluessel, ist] of sollen) {
           if (schluessel in fall && !gleich(ist ?? null, fall[schluessel])) melde(`${schluessel} ${kurz(ist)}, erwartet ${kurz(fall[schluessel])}`);

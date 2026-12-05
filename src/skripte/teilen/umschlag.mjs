@@ -126,6 +126,16 @@ const eanOderNull = (wert) => { const t = textOderNull(wert); return typeof t ==
 // Urheber nur als gültige Kennung, sonst der Absender (AP-129, L3); kein Text: null (der Eintrag fällt weg).
 const urheber = (wert, by) => { const t = text(wert); return t === null ? null : istKennung(t) ? t : by; };
 
+// Texte aus dem Link bereinigen (AP-133, L2; Format 3.5, Kern ShareText.clean): C0- und C1-Steuerzeichen werden zu einem
+// Leerzeichen; Richtungs- und Nullbreite-Zeichen (U+200B bis U+200F, U+202A bis U+202E, U+2060 bis U+2064, U+2066 bis
+// U+2069, U+FEFF) fallen weg; mehrere Leerzeichen (nur U+0020) werden eins, vorn und hinten fallen sie weg. Danach erst
+// wird gekürzt. Alles andere bleibt (Emojis, Umlaute, ğ ş ı İ, andere Schriften, andere Leerzeichen wie U+00A0).
+const STEUER = /[\u0000-\u001f\u0080-\u009f]/g;
+const UNSICHTBAR = /[\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g;
+export const bereinigen = (wert) => wert.replace(STEUER, ' ').replace(UNSICHTBAR, '').replace(/ {2,}/g, ' ').replace(/^ | $/g, '');
+// Beim Lesen: erst bereinigen, dann auf max kürzen.
+const gekuerzt = (wert, max) => kuerzen(bereinigen(wert), max);
+
 // Höchstens max UTF-16-Zeichen; ein dadurch allein stehendes hohes Surrogat am Ende fällt weg (Format 3.5, Kern cut).
 export function kuerzen(wert, max) {
   if (wert.length <= max) return wert;
@@ -159,7 +169,7 @@ function namenLesen(wert) {
   for (const [id, name] of Object.entries(wert)) {
     if (!istKennung(id) || typeof name !== 'string') continue;
     if (Object.keys(namen).length >= GRENZEN.namenAnzahl) break; // weitere fallen weg (AP-129, L3)
-    setze(namen, id, kuerzen(name, GRENZEN.name));
+    setze(namen, id, gekuerzt(name, GRENZEN.name));
   }
   return namen;
 }
@@ -171,15 +181,18 @@ export function eintragLesen(wert, t, by) {
   if (!Array.isArray(wert) || wert.length < 5) return null;
   const da = (stelle) => stelle < wert.length;
   const id = kennung(wert[0]);
-  const name = text(wert[1]);
+  // Texte zuerst bereinigen (AP-133, L2): ein Text nur aus Steuerzeichen ist leer und der Eintrag fällt weg.
+  const rohName = text(wert[1]);
+  const name = rohName === null ? null : bereinigen(rohName);
   const statusZeit = zeitpunkt(wert[2], t);
   const code = ganz(wert[3]);
   const ordnung = ganz(wert[4]);
   const einheitRoh = da(6) ? textOderNull(wert[6]) : null;
-  const einheit = typeof einheitRoh === 'string' ? kuerzen(einheitRoh, GRENZEN.einheit) : einheitRoh;
+  const einheit = typeof einheitRoh === 'string' ? gekuerzt(einheitRoh, GRENZEN.einheit) : einheitRoh;
   const status = !da(7) ? STATUS.offen : typeof wert[7] === 'string' && STATUS_ALLE.has(wert[7]) ? wert[7] : null;
   const inhaltZeit = da(8) ? zeitpunkt(wert[8], t) : statusZeit;
-  const notiz = da(9) ? text(wert[9]) : '';
+  const notizRoh = da(9) ? text(wert[9]) : '';
+  const notiz = notizRoh === null ? null : bereinigen(notizRoh);
   const ean = da(10) ? eanOderNull(wert[10]) : null;
   const statusVon = da(11) ? urheber(wert[11], by) : by;
   const inhaltVon = da(12) ? urheber(wert[12], by) : by;
@@ -206,7 +219,8 @@ function meidenLesen(wert) {
   if (!Array.isArray(wert) || wert.length < 4) return null;
   const [art, schluessel, stufe] = wert.slice(0, 3).map(text);
   const name = textOderNull(wert[3]);
-  return art === null || schluessel === null || stufe === null || name === undefined ? null : [art, schluessel, stufe, name];
+  return art === null || schluessel === null || stufe === null || name === undefined ? null
+    : [art, schluessel, stufe, typeof name === 'string' ? bereinigen(name) : name];
 }
 
 // Eine Notiz [text, zeit - t, authorId] (ohne Urheber ist es der Absender by) als [text, zeit, authorId]; schief
@@ -218,7 +232,7 @@ export function notizLesen(wert, t, by) {
   const zeit = zeitpunkt(wert[1], t);
   // Urheber nur als gültige Kennung (AP-129, L3), sonst fällt die Notiz weg.
   const von = wert.length > 2 ? kennung(wert[2]) : by;
-  return inhalt === null || zeit === null || von === null ? null : [kuerzen(inhalt, GRENZEN.text), zeit, von];
+  return inhalt === null || zeit === null || von === null ? null : [gekuerzt(inhalt, GRENZEN.text), zeit, von];
 }
 
 // Je Kennung gilt das erste gültige Teilstück (Kennung an der Stelle stelle).
@@ -265,7 +279,7 @@ export function umschlagLesen(wurzel) {
     const e = feld(wurzel, 'e');
     if (n === null || sv === null || full === null || !Array.isArray(e)) return KAPUTT;
     if (e.length > GRENZEN.eintraege) return ZU_GROSS;
-    const umschlag = { ...kopf, n: kuerzen(n, GRENZEN.listenName), sv, full, e: erstesJeKennung(e.map((x) => eintragLesen(x, t, by))) };
+    const umschlag = { ...kopf, n: gekuerzt(n, GRENZEN.listenName), sv, full, e: erstesJeKennung(e.map((x) => eintragLesen(x, t, by))) };
     const nt = notizenLesen(feld(wurzel, 'nt'), t, by);
     if (nt === null) return ZU_GROSS;
     if (nt.length) umschlag.nt = nt;
@@ -291,7 +305,7 @@ export function umschlagLesen(wurzel) {
   const from = text(feld(wurzel, 'from'));
   if (n === null || ic === null || !Array.isArray(m) || from === null) return KAPUTT;
   if (m.length > GRENZEN.meiden) return ZU_GROSS;
-  return { umschlag: { ...kopf, n: kuerzen(n, GRENZEN.name), ic, m: m.map(meidenLesen).filter((teil) => teil !== null), from: kuerzen(from, GRENZEN.name) } };
+  return { umschlag: { ...kopf, n: gekuerzt(n, GRENZEN.name), ic, m: m.map(meidenLesen).filter((teil) => teil !== null), from: gekuerzt(from, GRENZEN.name) } };
 }
 
 // ---- Schreiben (Format 3: kompakt, Felder in der Reihenfolge der Tabellen, "a" nach Kennung geordnet) ----------

@@ -1,5 +1,5 @@
 {
- "herkunft": "Kopie aus dem App-Repository, kern/testdaten/teilen/link_grenzfaelle.json, Stand main 3686158 (AP-128, Datei zuletzt geändert in f6f919b); nicht von Hand ändern, bei neuer Fassung der App neu kopieren (AP-129).",
+ "herkunft": "Kopie aus dem App-Repository, kern/testdaten/teilen/link_grenzfaelle.json, Zweig ap-133-zeichen, Stand ab1fc5c (AP-133, L2: Fälle l2_*; vorher main 3686158, AP-128); nicht von Hand ändern, bei neuer Fassung der App neu kopieren (AP-129).",
  "hinweis": "Erzeugt von tools/teilen/link_grenzfaelle_bauen.py (AP-128); nicht von Hand ändern.",
  "faelle": [
   {
@@ -206,6 +206,146 @@
    "link": "https://foodasu.com/l/#1RY4xD4JADIX_y5s7cIpgbmNwk4TNgTAceMgFchgBE0P47z5QY4em_fr62hlPaCVoodFB4K4szm4YbVJWarcPD1F8JB-piqMw2EJQvijLTGYCxaGBnn_diu8Gi-BhP9ae7NJXjfXW-dZMNTcGjmhTT123aSx0nuPk_Jishqlt-EwgoShmtDeyfgWAeO7I__a3KIrlDQ",
    "erwartet": "ok",
    "menge": null
+  },
+  {
+   "name": "l2_absender_richtung",
+   "link": "https://foodasu.com/l/#1NY2xDoIwEIbf5Z9vaBHBdOvgpgmbA2EoUEJDrYmAiSEkPJDxoXgST4w33d333X8THlCS0EHBg-Bqbk6uH6wuKxnt4n2SHng_sJUmsdiKUD5Zy0xmhGRooKb_pLAub11fXViXF2bC3f4-BEaXW9XaYF3ozNjwYc-I05rR-82xUHmOowuD_uaena9akKCIZFHMHw",
+   "erwartet": "ok",
+   "absender": "Admin"
+  },
+  {
+   "name": "l2_absender_richtung_mitte",
+   "link": "https://foodasu.com/l/#1NY3BDoIwEET_Zc4bQxHB9MbBmybcPBAOpZbQ0FQjxWAIiV_kR_klLhj3tDtvdmbCA1IQOkg4EOyFl6Ptg8lrLeJtskuzPeuBXVmaROsQ6ifbClWoSDBUkNP_WuSb-rzeYQwbMxrMhLv5lXim56tujTfWd2po-LdnxIHN4NzqMZBliYP1IV-iT9bpFhRRTKKq5i8",
+   "erwartet": "ok",
+   "absender": "Papatxt.exe"
+  },
+  {
+   "name": "l2_absender_nur_steuerzeichen",
+   "link": "https://foodasu.com/l/#1q1YqU7Iy1FHKVrJSylHSUcpMATJ8MotLUh2Tkg2NjE1MzcwtgOIlQFXmZiYGYKCjlFQJVBaQGJBoYAiUTFSyqobxrJQeNXQ_algXk6dUq6NUlAoxPg8oHp6fnJGal5qZl51YmgbUVQyUAhqVVpqTA1aTqmQVHa3kmplX4ggy1DczJzlDScdAx0jHMDa2FgA",
+   "erwartet": "ok",
+   "absender": ""
+  },
+  {
+   "name": "l2_listenname_nullbreite",
+   "link": "https://foodasu.com/l/#1q1YqU7Iy1FHKVrJSylHSUcpMATJ8MotLUh2Tkg2NjE1MzcwtgOIlQFXmZiYGYKCjlFQJVBaQGJBoYAiUTFSyqobxQMIFiUq1OkpFqRCj84Bi4fnJGamPGrrz3u_en5qZl51YmgbkAbUWA9UAzUsrzckBK05VsoqOVnLNzCtxBJnsm5mTnKGkY6BjpGMYG1sLAA",
+   "erwartet": "ok",
+   "listenname": "Wocheneinkauf"
+  },
+  {
+   "name": "l2_listenname_nur_steuerzeichen",
+   "link": "https://foodasu.com/l/#1NYy9DoIwFIXf5cx3aBHBdGNw04SdMhSssbFpjBQSQkjcfUufxFuMdzr3Oz8LJihJuEPBg-AuLE5uiLbqepnt8n1RHphHTpVFLrYjdDPHalMbIdk0UMv_S_hhsBKe9jcdmOmg4-f11mOqc2Ngi2euo_dbxkI1DY4uxCoNnp3vbyBBGcm2Xb8",
+   "erwartet": "ok",
+   "listenname": ""
+  },
+  {
+   "name": "l2_eintrag_umbruch_tab",
+   "link": "https://foodasu.com/l/#1NYwxD4IwEIX_y5tvoIhgumFi4qAJmwNlKFhCQ1MMFBND-O8eGG-6-967b8EbUhB6SDgQ7JOXm52CyetGxIfkmGYn5oFbWZpE-xDqD9cKXehIcKghl_-14ZfGShjNT-2ZPYamM95Y3-u55Y-JI9a0s3N7x0CWJS7Wh3wT3q1rOuWVP9tBhatuzahG5UERxSSqav0C",
+   "erwartet": "ok",
+   "eintraege": 1,
+   "text": "Milch Bio Hafer"
+  },
+  {
+   "name": "l2_eintrag_nur_steuerzeichen",
+   "link": "https://foodasu.com/l/#1q1YqU7Iy1FHKVrJSylHSUcpMATJ8MotLUh2Tkg2NjE1MzcwtgOIlQFXmZiYGYKCjlFQJVBaQGJBoYAiUTFSyqobxQMIFiUq1OkpFqRCj84Bi4fnJGal5qZl52YmlaUAdxUApoDFppTk5YDWpSlbR0UqumXkljiADY0pB1oBJ80cN62JKFB41dCvpGOgY6RjGxtYCAA",
+   "erwartet": "ok",
+   "eintraege": 0
+  },
+  {
+   "name": "l2_eintrag_nur_steuerzeichen_neben_gutem",
+   "link": "https://foodasu.com/l/#1NYyxDoIwEIbf5Z9voBXBdMPEzYHNARkKlthAioFiYgiJu2_pk3hFvenu-_77Z9yhBKGFQgeCvfBytKM3WVULuYm3Sbpj7jmVJnG0DqF6cCzXuY4ESw01_6-AbxoLYTDfasfs1NdX44x1rZ4a_hhZcU0zdd2aMVBFgYN1PguF7-fr7EARSRIl_YRksR96H7ggWZbLBw",
+   "erwartet": "ok",
+   "eintraege": 1,
+   "text": "Brot"
+  },
+  {
+   "name": "l2_leerzeichen_zusammen",
+   "link": "https://foodasu.com/l/#1NUw9C4MwEP0r4c03JNZqyebQrQW3DuIQ04jBkJYaC0X87z0tPXjc3fta8IZWhBEaAQR_5-Pip-SqzqrskB-L8sR8YldZ5HIfQvdhW21qIxWLBnr5fxv9NFgJL_erjszdHnZw0fk4mrnnxMQS1_RzCLvHQTcNzj6maisUQlx9sANvoRiBAZKUkWrb9Qs",
+   "erwartet": "ok",
+   "eintraege": 1,
+   "text": "Milch 1 l"
+  },
+  {
+   "name": "l2_emoji_tuerkisch_bleiben",
+   "link": "https://foodasu.com/l/#1q1YqU7Iy1FHKVrJSylHSUcpMATJ8MotLUh2Tkg2NjE1MzcwtgOIlQFXmZiYGYKCjlFQJVBaQGJBoYAiUTFSyqobxrJQcK4_OT1U4suHD_IkrlWp1lIpSIVbkAeUOt2cema-QfXhbWkmqwof5vXvf7-gHGlAMVAE0Na00JwesNFXJKjpayTUzr8QRZH7w4T0lQNVLZwNNPTr_yPwjGxUOL0-sVAAadXS-ApB3ZIOSjoGOkY5hbGwtAA",
+   "erwartet": "ok",
+   "eintraege": 1,
+   "text": "Süt 🥛 İşğı çay ğ ş ı İ",
+   "listenname": "Çiğ köfte 🍽️",
+   "absender": "Ayşe İ👩"
+  },
+  {
+   "name": "l2_verbinder_in_emoji_faellt_weg",
+   "link": "https://foodasu.com/l/#1q1YqU7Iy1FHKVrJSylHSUcpMATJ8MotLUh2Tkg2NjE1MzcwtgOIlQFXmZiYGYKCjlFQJVBaQGJBoYAiUTFSyqobxQMIFiUq1OkpFqRCj84Bi4fnJGal5qZl52YmlaUAdxUApoDFppTk5YDWpSlbR0UqumXkljiADP8yfuPJRQ--H-b2blXQMdIx0DGNjawE",
+   "erwartet": "ok",
+   "eintraege": 1,
+   "text": "👩🍳"
+  },
+  {
+   "name": "l2_notiz_steuerzeichen",
+   "link": "https://foodasu.com/l/#1NYxBDoIwEEWvYmbdRYsIpjtI3GnCzgV2UbCECU0xUkwMIXHjdTyER_EkDjXOaub_N2-CG0jBoAMJFhjgmZY9Dt5kVS2idbxJ0i3lnqg0iXkYBtWdsEIXmgsqNcjpfy3xRcPM4Gp-akfZsa9b4wy6To8NfQxUkaYZrQ2MAVmWsEPns0V4QFu3wDiLmFCKFD70OXpvPo_XKsf-_QzQyRGm1PwF",
+   "erwartet": "ok",
+   "notizen": 1,
+   "notiztext": "Bitte Bio Milch"
+  },
+  {
+   "name": "l2_notiz_nur_steuerzeichen",
+   "link": "https://foodasu.com/l/#1NYyxDoIwEIbf5Z9voIhgujG4acLmgB1KLaGhqUaKiSEk7r6lT-KB8aa77__vm_CAFIQeEh4Ed-Hl4IZoy8aIdJNt82LHPHKryLNkHULz5FqlK50IDjXk9L8WfNOYCXf7Uwdmp6vpbLAu9Hps-WPgiDXt6P3asZB1jb0LsVyER-dNB0ooJaEUK-Kaf17vc2Cs1PwF",
+   "erwartet": "ok",
+   "notizen": 1,
+   "notiztext": ""
+  },
+  {
+   "name": "l2_einheit_steuerzeichen",
+   "link": "https://foodasu.com/l/#1RU67DoJAEPyXqbfgFMFcR2EnCZ0FUhx4yIXLYQRMDCGx9y_9EvdQ41az88pMuEEKQgsJC4I5MdibftBJWYnVOtxE8Zb5gV1xFAbLEco72zKVqUCwqCCn3-fpi8JMuOpPtWPu0FWNdtq4Vo01J3qWuKYerV08GjLPsTNuSHxhqhseE1BIgvy41-N5PjoWOs8C5DhI_wFfUBTzGw",
+   "erwartet": "ok",
+   "einheit": "kg"
+  },
+  {
+   "name": "l2_eintragsnotiz_umbruch",
+   "link": "https://foodasu.com/l/#1RY69DoJAEITfZeotOEUw12FipwmdBVAceMgFchh-TAwh8Yl8KJ_EPdS41e43s5OZcIMUhBoSDQjmzMvB9IOO8kKs1v4mCLfMB3aFge8tQ8jvbItVrDzBooKcfpfDV4WZ0OlPtGV2aotKW21srcaSP3qWOKYcm2bxaMgkwd7YIXKBR11xGY98EuTKXZi1DmBn2rRLbdmZvqhejyfIcgb9u3yXLJvf",
+   "erwartet": "ok",
+   "eintragsnotiz": "Bio frisch"
+  },
+  {
+   "name": "l2_alle_richtungszeichen",
+   "link": "https://foodasu.com/l/#1q1YqU7Iy1FHKVrJSylHSUcpMATJ8MotLUh2Tkg2NjE1MzcwtgOIlQFXmZiYGYKCjlFQJVBaQGJBoYAiUTFSyqobxQMIFiUq1OkpFqRCj84Bi4fnJGal5qZl52YmlaUAdxUApoDFppTk5YDWpSlbR0UqumXkljiADHR81dDs9auhxftTQ6_Kooc_1UUO_26OGVe6PGlZ7PGpY4_moYa3Xo4Z13o8aF_g8alzo-6hxkd-jxsX-jxqXBDxqXBb4qHF50KPGFcGPGleGvN-9P0pJx0DHSMcwNrYWAA",
+   "erwartet": "ok",
+   "eintraege": 1,
+   "text": "ABCDEFGHIJKLMNOPQRSTZ"
+  },
+  {
+   "name": "l2_alle_steuerzeichen_grenzen",
+   "link": "https://foodasu.com/l/#1NY2xDoIwEIbf5eYbKCKYbgxuDmwOlKGFViqkGigmhpC4-By-C0_mUeMtd_f_3_03wwM4Q-iAQw8ItqHhZEevc1WzeJfs0-xAuicqS5MoFIJ6ElbIQkaMTAl8_m-bfJewIAz6F-1IO9_qVjttXScnQxcjWRRjpr4PjAZelnC0zuchUEzbH7U1Zur11awfLbwR7iKGNpjKCnNd3x1ghDGyqlq-",
+   "erwartet": "ok",
+   "eintraege": 1,
+   "text": "a b c d e f g h i j k"
+  },
+  {
+   "name": "l2_nachbarn_bleiben",
+   "link": "https://foodasu.com/l/#1q1YqU7Iy1FHKVrJSylHSUcpMATJ8MotLUh2Tkg2NjE1MzcwtgOIlQFXmZiYGYKCjlFQJVBaQGJBoYAiUTFSyqobxQMIFiUq1OkpFqRCj84Bi4fnJGal5qZl52YmlaUAdxUApoDFppTk5YDWpSlbR0UqumXkljiADK-oPLQDCtY8auh41THjUsOJRw_pHjfMfNS69Mefw_iolHQMdIx3D2NhaAA",
+   "erwartet": "ok",
+   "eintraege": 1,
+   "text": "x\u007f\u00a0\u00a0\u00ad\u200a\u2010\u2028\u202f\u205f\u2065\u061cÿz"
+  },
+  {
+   "name": "l2_erst_bereinigen_dann_kuerzen",
+   "link": "https://foodasu.com/l/#1q1YqU7Iy1FHKVrJSylHSUcpMATJ8MotLUh2Tkg2NjE1MzcwtgOIlQFXmZiYGYKCjlFQJVBaQGJBoYAiUTFSyqobxQMIFiUq1OkpFqRCj84Bi4fnJGal5qZl52YmlaUAdxUApoDFppTk5YDWpSlbR0UqumXkljmADhzR41NBNI5QEB8kgoKRjoGOkYxgbWwsA",
+   "erwartet": "ok",
+   "eintraege": 1,
+   "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbb"
+  },
+  {
+   "name": "l2_listenname_erst_bereinigen",
+   "link": "https://foodasu.com/l/#1q1YqU7Iy1FHKVrJSylHSUcpMATJ8MotLUh2Tkg2NjE1MzcwtgOIlQFXmZiYGYKCjlFQJVBaQGJBoYAiUTFSyqobxQMIFiUq1OkpFqRCj84BiFSSDRw3dZKNKLADozGKge4BuTyvNyQE7LFXJKjpayTUzr8QR5AvfzJzkDCUdAx0jHcPY2FoA",
+   "erwartet": "ok",
+   "listenname": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxyyyyyyyyyy"
+  },
+  {
+   "name": "l2_profil_steuerzeichen",
+   "link": "https://foodasu.com/p/#1q1YqU7Iy1FHKVrJSKlDSUcpMATICivLTHJOSDY2MTUzNzC2AwiVAReZmJgZgoKOUVAlSlRiQaGAIlExUsqqG8UDCBYlKtTpKRakQk_OAYr6Zjxq6E2PyQBYkA_nJiSVAZq6SVXSsjlJaUT6QpfSoYR1Ia0yJUi0A",
+   "erwartet": "ok",
+   "profilname": "Mia",
+   "von": "Papa"
   }
  ]
 }
