@@ -5,7 +5,8 @@
 // umschlag, lesen, zusammenfuehren, aufraeumen, haekchen, profil, notiz (seit AP-114) und reihenfolge.
 import { lesen, schreiben, setzeWeg, letzterWeg, stromMoeglich } from '../../src/skripte/teilen/kodierung.mjs';
 import { umschlagLesen, umschlagText, neueKennung, istKennung, KENNUNG_BYTE, base64urlLesen, base64urlSchreiben } from '../../src/skripte/teilen/umschlag.mjs';
-import { aufraeumen, haekchen, obenNotiz, profilVergleich, zusammenfuehren } from '../../src/skripte/teilen/zusammenfuehren.mjs';
+import { aufraeumen, haekchen, obenNotiz, profilVergleich, standBegrenzen, umschlagBegrenzen, zusammenfuehren } from '../../src/skripte/teilen/zusammenfuehren.mjs';
+import { zeitBegrenzen, zeitNach } from '../../src/skripte/teilen/umschlag.mjs';
 import { mengeText, ordnen } from '../../src/skripte/teilen/anzeige.mjs';
 import { intentLesen, oeffnenAdresse } from '../../src/skripte/teilen/app_oeffnen.mjs';
 import { GRENZE_ADRESSE, istApple, smsAdresse, wegAdresse, wegAus } from '../../src/skripte/teilen/zurueck_wege.mjs';
@@ -243,7 +244,7 @@ export async function pruefeGrenzfaelle(daten) {
   const befunde = [];
   const tabelle = [];
   const zahlen = {};
-  if (!Array.isArray(daten.faelle) || daten.faelle.length < 58) befunde.push(`Grenzfälle: mindestens 58 Fälle erwartet, gefunden ${daten.faelle?.length}`);
+  if (!Array.isArray(daten.faelle) || daten.faelle.length < 71) befunde.push(`Grenzfälle: mindestens 71 Fälle erwartet, gefunden ${daten.faelle?.length}`);
   for (const weg of ['strom', 'bibliothek']) {
     setzeWeg(weg);
     let gut = 0;
@@ -274,11 +275,67 @@ export async function pruefeGrenzfaelle(daten) {
         for (const [schluessel, ist] of sollen) {
           if (schluessel in fall && !gleich(ist ?? null, fall[schluessel])) melde(`${schluessel} ${kurz(ist)}, erwartet ${kurz(fall[schluessel])}`);
         }
+        // L4 (AP-134, Format 3.6): Fälle mit festem "jetzt", Zeiten nach dem Begrenzen wie ShareTime im Kern.
+        if ('jetzt' in fall) {
+          const b = umschlagBegrenzen(u, fall.jetzt);
+          const zeiten = [
+            ['t', b.t], ['statusZeit', b.e?.[0]?.[8]], ['inhaltZeit', b.e?.[0]?.[10]], ['notizZeit', b.nt?.[0]?.[1]],
+            ['haekchenZeit', b.s?.[0]?.[2]],
+          ];
+          if (!zeiten.some(([schluessel]) => schluessel in fall)) melde('L4-Fall ohne Erwartung');
+          for (const [schluessel, ist] of zeiten) {
+            if (schluessel in fall && ist !== fall[schluessel]) melde(`${schluessel} ${kurz(ist)}, erwartet ${kurz(fall[schluessel])}`);
+          }
+        }
       }
       if (befunde.length === vorher) gut += 1;
     }
     zahlen[weg] = [gut, alle];
   }
   setzeWeg('auto');
+  befunde.push(...pruefeZukunftStand());
   return { zahlen, befunde, tabelle };
+}
+
+// L4 (AP-134, Format 3.6) über die Links hinaus: Grenze, eigene Änderung (6.3) und der gespeicherte Stand, wie
+// ShareTimeTest im Kern. Gibt Befunde zurück.
+export function pruefeZukunftStand() {
+  const befunde = [];
+  const soll = (name, ist, erwartet) => { if (!gleich(ist, erwartet)) befunde.push(`L4: ${name} ${kurz(ist)}, erwartet ${kurz(erwartet)}`); };
+  const jetzt = 1793500000;
+  const tag = 86400;
+  const groesste = 2 ** 53;
+  soll('Grenze genau', zeitBegrenzen(jetzt + tag, jetzt), jetzt + tag);
+  soll('Grenze + 1', zeitBegrenzen(jetzt + tag + 1, jetzt), jetzt);
+  soll('2^53', zeitBegrenzen(groesste, jetzt), jetzt);
+  soll('Vergangenheit', zeitBegrenzen(jetzt - 5, jetzt), jetzt - 5);
+  soll('eigene Änderung ohne bisher', zeitNach(jetzt, undefined), jetzt);
+  soll('eigene Änderung wie bisher', zeitNach(jetzt, jetzt), jetzt + 1);
+  soll('eigene Änderung, Uhr 2 Stunden vor', zeitNach(jetzt, jetzt + 7200), jetzt + 7201);
+  soll('eigene Änderung nach 2^53', zeitNach(jetzt, groesste), jetzt + 1);
+  const eintrag = (id, statusZeit, inhaltZeit) => [id, 'Milch', null, null, '', 'VORRAT', 0, 'o', statusZeit, 'PaPa01', inhaltZeit, 'PaPa01', null];
+  const stand = {
+    id: 'ListeAbc12345678', rev: 3, t: groesste, by: 'MaMa01', n: 'Woche', sv: 0, a: { PaPa01: 'Papa' },
+    e: [eintrag('EintA1', groesste, jetzt - 20), eintrag('EintB2', jetzt - 10, jetzt - 10)],
+    g: { EintC3: groesste, EintD4: jetzt - 40 * tag }, nt: { PaPa01: ['Hallo', groesste] },
+  };
+  const vorher = JSON.stringify(stand);
+  const b = standBegrenzen(stand, jetzt);
+  soll('Stand t', b.t, jetzt);
+  soll('Stand Einträge', b.e.map((x) => [x[0], x[1], x[8], x[10]]), [['EintA1', 'Milch', jetzt, jetzt - 20], ['EintB2', 'Milch', jetzt - 10, jetzt - 10]]);
+  soll('Stand Grabsteine', b.g, { EintC3: jetzt, EintD4: jetzt - 40 * tag });
+  soll('Stand Notizen', b.nt, { PaPa01: ['Hallo', jetzt] });
+  soll('Stand rev, Namen', [b.rev, b.a], [3, { PaPa01: 'Papa' }]);
+  soll('Stand unverändert (Kopie)', JSON.stringify(stand), vorher);
+  // Gegenprobe zum Zusammenführen: eine echte spätere Änderung gewinnt nach dem Begrenzen.
+  const umschlag = (inhaltZeit, text, rev) => ({
+    v: 1, k: 'l', id: 'ListeAbc12345678', t: inhaltZeit, by: 'PaPa01', a: { PaPa01: 'Papa' }, rev, n: 'Woche', sv: 0, full: 1,
+    e: [['EintA1', text, null, null, '', 'VORRAT', 0, 'o', inhaltZeit, 'PaPa01', inhaltZeit, 'PaPa01', null]],
+  });
+  const erst = zusammenfuehren(null, umschlagBegrenzen(umschlag(groesste, 'Bier', 1), jetzt));
+  const dann = zusammenfuehren(erst.stand, umschlagBegrenzen(umschlag(jetzt + 5, 'Milch', 2), jetzt + 6));
+  soll('echte Änderung gewinnt', dann.stand.e[0][1], 'Milch');
+  const ohne = zusammenfuehren(zusammenfuehren(null, umschlag(groesste, 'Bier', 1)).stand, umschlag(jetzt + 5, 'Milch', 2));
+  soll('Gegenprobe ohne Begrenzen', ohne.stand.e[0][1], 'Bier');
+  return befunde;
 }

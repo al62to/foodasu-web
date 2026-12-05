@@ -119,7 +119,7 @@ console.log('## 1 Testfälle im Browser');
   }
   for (const weg of ['strom', 'bibliothek']) {
     const [g, z] = ergebnis.grenzen.zahlen[weg];
-    pruefe(g === z && z === 53, `${version}, ${weg === 'strom' ? 'DecompressionStream' : 'fflate'}: Grenzfälle der App ${g}/${z} gelesen wie in der App`);
+    pruefe(g === z && z >= 66, `${version}, ${weg === 'strom' ? 'DecompressionStream' : 'fflate'}: Grenzfälle der App ${g}/${z} gelesen wie in der App`);
   }
   for (const befund of ergebnis.grenzen.befunde) pruefe(false, `Grenzfall im Browser: ${befund}`);
   for (const befund of ergebnis.befunde) pruefe(false, `Testfall im Browser: ${befund}`);
@@ -606,6 +606,32 @@ console.log('\n## 8b Steuer- und Richtungszeichen im Link');
     pruefe(sichtbarerText.includes(erwartet) && !/[\u0000-\u0008\u000b-\u001f\u0080-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/.test(sichtbarerText),
       `Grenzfall ${name} (AP-133): „${erwartet}“ steht da, kein Steuer- oder Richtungszeichen im Text der Seite`);
   }
+  pruefe(p.fehler.length === 0, `keine Fehler auf der Seite (${p.fehler.join('; ')})`);
+  await p.umgebung.close();
+}
+
+// ---- 8c. Zeiten in der Zukunft (AP-134, L4) --------------------------------------------------------------------
+console.log('\n## 8c Zeiten in der Zukunft im Link');
+{
+  const p = await neuesProfil();
+  const seite = await p.oeffne();
+  const grenzen = JSON.parse(readFileSync(join(wurzel, 'tools', 'teilen', 'link_grenzfaelle.json'), 'utf8')).faelle;
+  const grenz = (name) => `${BASIS}/l/#${grenzen.find((f) => f.name === name).link.split('#')[1]}`;
+  // Größte Zahl im gespeicherten Datensatz der Liste (Zeiten; Mengen und Reihenfolge sind klein).
+  const groesste = async () => {
+    const eintraege = Object.entries(await speicher(seite)).filter(([k]) => k.startsWith('foodasu-liste-'));
+    let max = 0;
+    const gehe = (w) => { if (typeof w === 'number') max = Math.max(max, w); else if (w && typeof w === 'object') Object.values(w).forEach(gehe); };
+    for (const [, wert] of eintraege) gehe(JSON.parse(wert));
+    return { anzahl: eintraege.length, max };
+  };
+  await offen(seite, grenz('l4_eintrag_2hoch53'));
+  const grenze = Math.floor(Date.now() / 1000) + 86400;
+  const nachOeffnen = await groesste();
+  pruefe(nachOeffnen.anzahl === 1 && nachOeffnen.max <= grenze, `Grenzfall l4_eintrag_2hoch53 (AP-134): gespeichert ohne Zeit über jetzt + 1 Tag (größte Zahl ${nachOeffnen.max})`);
+  await seite.click('[data-art="haken"]');
+  const nachHaken = await groesste();
+  pruefe(nachHaken.max <= grenze + 1, `Abhaken danach: höchstens jetzt + 1 Tag + 1, nie 2^53 + 1 (größte Zahl ${nachHaken.max})`);
   pruefe(p.fehler.length === 0, `keine Fehler auf der Seite (${p.fehler.join('; ')})`);
   await p.umgebung.close();
 }

@@ -4,7 +4,7 @@
 // des Geräts. Der Stand hat die Form aus Abschnitt 4: {id, rev, t, by, n, sv, a, e, g, nt}; Einträge als Liste mit
 // den 13 Feldern der Langform, nt als Objekt authorId → [text, zeit] (eine Notiz je Person, seit AP-114; {} ohne
 // Notiz). Die Seite /l/ speichert genau diesen Stand (dazu nur ihre eigenen Angaben).
-import { GRENZEN, STATUS, hat, istObjekt, setze } from './umschlag.mjs';
+import { GRENZEN, STATUS, hat, istObjekt, setze, zeitBegrenzen } from './umschlag.mjs';
 
 // Felder eines Eintrags (Format 3.2).
 export const F = Object.freeze({
@@ -179,6 +179,36 @@ export function aufraeumen(standVorher, jetzt) {
   for (const id of Object.keys(stand.g)) if (stand.g[id] >= grenze) setze(g, id, stand.g[id]);
   stand.g = g;
   return stand;
+}
+
+// Zeiten in der Zukunft (Format 3.6, AP-134; wie ShareTime im Kern): vor dem Zusammenführen, nie darin. Ein gelesener
+// Umschlag mit begrenztem t, Eintragszeiten (auch Grabsteine), Häkchen und Notizen; Profile bleiben.
+export function umschlagBegrenzen(umschlag, jetzt) {
+  if (umschlag.k === 'p') return umschlag;
+  const z = (zeit) => zeitBegrenzen(zeit, jetzt);
+  const neu = { ...umschlag, t: z(umschlag.t) };
+  if (umschlag.e) neu.e = umschlag.e.map((x) => eintragBegrenzt(x, z));
+  if (umschlag.s) neu.s = umschlag.s.map(([id, status, zeit]) => [id, status, z(zeit)]);
+  if (umschlag.nt) neu.nt = umschlag.nt.map(([text, zeit, von]) => [text, z(zeit), von]);
+  return neu;
+}
+
+// Der gespeicherte Stand mit begrenzten Zeiten (t, Einträge, Grabsteine, Notizen); eine Kopie.
+export function standBegrenzen(standVorher, jetzt) {
+  const stand = standKopie(standVorher);
+  const z = (zeit) => zeitBegrenzen(zeit, jetzt);
+  stand.t = z(stand.t);
+  stand.e = stand.e.map((x) => eintragBegrenzt(x, z));
+  for (const id of Object.keys(stand.g)) stand.g[id] = z(stand.g[id]);
+  for (const id of Object.keys(stand.nt)) stand.nt[id] = [stand.nt[id][0], z(stand.nt[id][1])];
+  return stand;
+}
+
+function eintragBegrenzt(eintrag, z) {
+  const x = [...eintrag];
+  x[F.statusZeit] = z(x[F.statusZeit]);
+  x[F.inhaltZeit] = z(x[F.inhaltZeit]);
+  return x;
 }
 
 // Nach ordnung, dann entryId (6.1 und 6.2).

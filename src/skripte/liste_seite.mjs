@@ -6,8 +6,8 @@
 // Speicher unter foodasu-liste-<listId>. Nichts davon geht an einen Server; Texte aus dem Link kommen nur als Text
 // (textContent) auf die Seite, nie als HTML.
 import { lesen, schreiben } from './teilen/kodierung.mjs';
-import { GRENZEN, KENNUNG_BYTE, STATUS, hat, istKennung, istObjekt, kuerzen, neueKennung, setze } from './teilen/umschlag.mjs';
-import { F, aufraeumen, allesErledigt, haekchen, obenNotiz, zusammenfuehren } from './teilen/zusammenfuehren.mjs';
+import { GRENZEN, KENNUNG_BYTE, STATUS, hat, istKennung, istObjekt, kuerzen, neueKennung, setze, zeitNach } from './teilen/umschlag.mjs';
+import { F, aufraeumen, allesErledigt, haekchen, obenNotiz, standBegrenzen, umschlagBegrenzen, zusammenfuehren } from './teilen/zusammenfuehren.mjs';
 import { oeffnenAdresse } from './teilen/app_oeffnen.mjs';
 import { istApple, smsAdresse, wegAdresse, wegAus } from './teilen/zurueck_wege.mjs';
 import { mengeText, ordnen, standZeit } from './teilen/anzeige.mjs';
@@ -197,12 +197,13 @@ async function oeffnen() {
   if (!kodierung) return zeigeHinweis(T.leer);
   const gelesen = await lesen(kodierung);
   if (gelesen.fehler) return zeigeHinweis(gelesen.fehler === 'neuere_version' ? T.neuereVersion : T.kaputt);
-  const umschlag = gelesen.umschlag;
+  const jetzt = jetztSek();
+  // Zeiten in der Zukunft gelten ab hier als jetzt, im Umschlag und im gespeicherten Stand (Format 3.6, AP-134).
+  const umschlag = umschlagBegrenzen(gelesen.umschlag, jetzt);
   if (umschlag.k === 'p') return zeigeHinweis(T.profil);
   if (umschlag.k === 'h') return zeigeHaekchen(umschlag);
-  const jetzt = jetztSek();
   const { ok, datensatz: alt } = speicherLesen(umschlag.id);
-  const vorher = alt?.stand ?? null;
+  const vorher = alt?.stand ? standBegrenzen(alt.stand, jetzt) : null;
   const aus = zusammenfuehren(vorher, umschlag);
   if (aus.fehler) return zeigeHinweis(T.kaputt);
   const stand = aufraeumen(aus.stand, jetzt);
@@ -375,8 +376,9 @@ function setzeStatus(id, status, art) {
   const eintrag = standVon().e.find((teilstueck) => teilstueck[F.id] === id);
   if (!eintrag || eintrag[F.status] === STATUS.gestrichen) return zeigeListe();
   eintrag[F.status] = status;
-  // Eigene Änderung: mindestens eine Sekunde nach dem bisherigen Stand (Format 6.3), damit sie nie still verliert.
-  eintrag[F.statusZeit] = Math.max(jetztSek(), eintrag[F.statusZeit] + 1);
+  // Eigene Änderung: mindestens eine Sekunde nach dem bisherigen Stand (Format 6.3), damit sie nie still verliert;
+  // ein bisheriger Stand in der Zukunft zählt als jetzt (3.6).
+  eintrag[F.statusZeit] = zeitNach(jetztSek(), eintrag[F.statusZeit]);
   eintrag[F.statusVon] = zustand.datensatz.autor;
   speichern();
   teil.wege.hidden = true;
@@ -442,7 +444,7 @@ function notizUebernehmen(stand, ich) {
   const textNeu = kuerzen(teil.notizEingabe.value.trim(), GRENZEN.text);
   const eigene = hat(stand.nt, ich) ? stand.nt[ich] : null;
   if (textNeu === (eigene ? eigene[0] : '')) return;
-  setze(stand.nt, ich, [textNeu, Math.max(jetztSek(), (eigene ? eigene[1] : 0) + 1)]);
+  setze(stand.nt, ich, [textNeu, zeitNach(jetztSek(), eigene ? eigene[1] : 0)]);
   speichern();
 }
 

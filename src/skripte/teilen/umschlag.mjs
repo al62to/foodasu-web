@@ -26,6 +26,8 @@ export const GRENZEN = Object.freeze({
   ean: 14,
   namenAnzahl: 50,
   leseMenge: 1_000_000,
+  // Seit AP-134 (L4, wie ShareLimits.FUTURE_SECONDS im Kern): Zeiten höchstens so weit nach "jetzt" (Sekunden).
+  zukunft: 86400,
 });
 
 // Fehler beim Lesen, mit den Wörtern der Testfälle.
@@ -112,6 +114,11 @@ const zeitpunkt = (wert, t) => {
   const zeit = t + wert;
   return zeit >= 0 && zeit <= GROESSTE ? zeit + 0 : null;
 };
+// Zeiten in der Zukunft (Format 3.6, AP-134, wie ShareTime.cap im Kern): mehr als einen Tag nach jetzt gilt als jetzt.
+export const zeitBegrenzen = (zeit, jetzt) => (zeit > jetzt + GRENZEN.zukunft ? jetzt : zeit);
+// Zeitpunkt einer eigenen Änderung (Format 6.3, wie ShareTime.after): jetzt, aber mindestens eine Sekunde nach dem
+// bisherigen; ein bisheriger in der Zukunft zählt als jetzt.
+export const zeitNach = (jetzt, bisher) => Math.max(jetzt, zeitBegrenzen(bisher ?? 0, jetzt) + 1);
 const schalter = (wert) => { const zahl = ganz(wert); return zahl === 0 || zahl === 1 ? zahl : null; };
 const text = (wert) => (typeof wert === 'string' ? wert : null);
 // Text oder null: undefined heißt "falscher Typ".
