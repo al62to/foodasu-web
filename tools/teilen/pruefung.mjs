@@ -227,3 +227,51 @@ export async function pruefeTestfaelle(daten, app) {
   return { zahlen, befunde, uebersprungen: (daten.faelle ?? []).length - faelle.length, oeffnen: oeffnen.length, wege: wege.length };
 }
 
+
+// ---- Grenzfälle der App (AP-128 in der App, AP-129 hier) -------------------------------------------------------------
+// Präparierte Links aus tools/teilen/link_grenzfaelle.json (Kopie von kern/testdaten/teilen/link_grenzfaelle.json der
+// App, Herkunft im Kopf der Datei). Die App liest den ganzen Link; die Seite bekommt vom Browser nur den Teil hinter dem
+// # von https://foodasu.com/l/. Fälle, die schon an der Adresse scheitern (anderer Pfad, Host, http, Abfrage, kein #),
+// kann die Seite nicht erreichen (die Adresse führt nicht zu /l/ oder der Server ignoriert die Abfrage): „nur App“.
+// Erwartung je Fall wie in der App: „ok“ (gelesen, mit den Werten des Falls) oder der Fehlercode der App.
+const SEITE_VOR = 'https://foodasu.com/l/#';
+
+export async function pruefeGrenzfaelle(daten) {
+  const befunde = [];
+  const tabelle = [];
+  const zahlen = {};
+  if (!Array.isArray(daten.faelle) || daten.faelle.length < 37) befunde.push(`Grenzfälle: mindestens 37 Fälle erwartet, gefunden ${daten.faelle?.length}`);
+  for (const weg of ['strom', 'bibliothek']) {
+    setzeWeg(weg);
+    let gut = 0;
+    let alle = 0;
+    for (const fall of daten.faelle ?? []) {
+      const melde = (text) => befunde.push(`${weg}: Grenzfall „${fall.name}“: ${text}`);
+      if (!fall.link.startsWith(SEITE_VOR)) {
+        if (weg === 'strom') tabelle.push([fall.name, fall.erwartet, 'nur App (Adresse)']);
+        continue;
+      }
+      alle += 1;
+      const vorher = befunde.length;
+      const gelesen = await lesen(fall.link.slice(SEITE_VOR.length), weg);
+      const ergebnis = gelesen.fehler ?? 'ok';
+      if (weg === 'strom') tabelle.push([fall.name, fall.erwartet, ergebnis]);
+      if (ergebnis !== fall.erwartet) melde(`erwartet ${fall.erwartet}, gefunden ${ergebnis}`);
+      else if (ergebnis === 'ok') {
+        const u = gelesen.umschlag;
+        const e = u.e?.[0];
+        const sollen = [
+          ['eintraege', u.e?.length], ['text', e?.[1]], ['menge', e?.[2]], ['einheit', e?.[3]], ['ean', e?.[12]],
+          ['statusBy', e?.[9]], ['contentBy', e?.[11]], ['notizen', u.nt?.length ?? 0], ['namen', Object.keys(u.a).length],
+        ];
+        for (const [schluessel, ist] of sollen) {
+          if (schluessel in fall && !gleich(ist ?? null, fall[schluessel])) melde(`${schluessel} ${kurz(ist)}, erwartet ${kurz(fall[schluessel])}`);
+        }
+      }
+      if (befunde.length === vorher) gut += 1;
+    }
+    zahlen[weg] = [gut, alle];
+  }
+  setzeWeg('auto');
+  return { zahlen, befunde, tabelle };
+}

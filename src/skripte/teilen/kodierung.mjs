@@ -127,6 +127,23 @@ export async function packen(bytes, weg) {
   return deflateSync(bytes, { level: 9 });
 }
 
+// Ob der JSON-Text höchstens max Ebenen [ bzw. { tief verschachtelt ist (AP-129, L1; wie flatEnough im Kern): ohne
+// Rekursion, Klammern in Zeichenketten zählen nicht. Tiefer ist „kaputt“, bevor ein Leser den Text abarbeitet.
+export function flachGenug(text, max = GRENZEN.jsonTiefe) {
+  let tiefe = 0;
+  let inText = false;
+  let maskiert = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (maskiert) maskiert = false;
+    else if (inText) { if (c === '\\') maskiert = true; else if (c === '"') inText = false; }
+    else if (c === '"') inText = true;
+    else if (c === '[' || c === '{') { if (++tiefe > max) return false; }
+    else if (c === ']' || c === '}') tiefe--;
+  }
+  return true;
+}
+
 // Liest eine Kodierung (Teil hinter dem #, ohne #). Ergebnis { umschlag } oder { fehler } (Format 2 und 3.5).
 export async function lesen(kodierung, weg) {
   if (typeof kodierung !== 'string' || kodierung.length === 0) return { fehler: FEHLER.kaputt };
@@ -146,13 +163,20 @@ export async function lesen(kodierung, weg) {
   } catch {
     return { fehler: FEHLER.kaputt };
   }
+  if (!flachGenug(text)) return { fehler: FEHLER.kaputt };
   let wert;
   try {
     wert = JSON.parse(text);
   } catch {
     return { fehler: FEHLER.kaputt };
   }
-  return umschlagLesen(wert);
+  // Zweite Sicherung (AP-129, L1): Ein RangeError (Stapel voll) beim Lesen wird zu „kaputt“ statt zu einer leeren Seite.
+  try {
+    return umschlagLesen(wert);
+  } catch (fehler) {
+    if (fehler instanceof RangeError) return { fehler: FEHLER.kaputt };
+    throw fehler;
+  }
 }
 
 // Der Umschlag als Kodierung der Art 1.

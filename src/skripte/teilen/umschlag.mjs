@@ -20,6 +20,12 @@ export const GRENZEN = Object.freeze({
   grabsteinTage: 30,
   qrZeichen: 1200,
   tag: 86400,
+  // Seit AP-129 wie der Kern seit AP-128 (ShareLimits.kt): L1 Tiefe des JSON, L3 Einheit, EAN, Namen, L5 Menge.
+  jsonTiefe: 8,
+  einheit: 20,
+  ean: 14,
+  namenAnzahl: 50,
+  leseMenge: 1_000_000,
 });
 
 // Fehler beim Lesen, mit den Wörtern der Testfälle.
@@ -112,7 +118,13 @@ const text = (wert) => (typeof wert === 'string' ? wert : null);
 const textOderNull = (wert) => (wert === null ? null : typeof wert === 'string' ? wert : undefined);
 const kennung = (wert) => (istKennung(wert) ? wert : null);
 // Menge: eine endliche Zahl über 0, sonst null (Format 3.5: "wird null", der Eintrag bleibt).
-const menge = (wert) => (typeof wert === 'number' && Number.isFinite(wert) && wert > 0 ? wert : null);
+// Seit AP-129 (L5, wie amountOrNull im Kern): höchstens eine Million, sonst null; der Eintrag bleibt.
+const menge = (wert) => (typeof wert === 'number' && Number.isFinite(wert) && wert > 0 && wert <= GRENZEN.leseMenge ? wert : null);
+// EAN nur aus Ziffern und höchstens 14 lang, sonst ohne EAN (AP-129, L3, wie isEan im Kern). Kein Text: undefined.
+const EAN = /^[0-9]{1,14}$/;
+const eanOderNull = (wert) => { const t = textOderNull(wert); return typeof t === 'string' && !EAN.test(t) ? null : t; };
+// Urheber nur als gültige Kennung, sonst der Absender (AP-129, L3); kein Text: null (der Eintrag fällt weg).
+const urheber = (wert, by) => { const t = text(wert); return t === null ? null : istKennung(t) ? t : by; };
 
 // Höchstens max UTF-16-Zeichen; ein dadurch allein stehendes hohes Surrogat am Ende fällt weg (Format 3.5, Kern cut).
 export function kuerzen(wert, max) {
@@ -146,6 +158,7 @@ function namenLesen(wert) {
   const namen = {};
   for (const [id, name] of Object.entries(wert)) {
     if (!istKennung(id) || typeof name !== 'string') continue;
+    if (Object.keys(namen).length >= GRENZEN.namenAnzahl) break; // weitere fallen weg (AP-129, L3)
     setze(namen, id, kuerzen(name, GRENZEN.name));
   }
   return namen;
@@ -162,13 +175,14 @@ export function eintragLesen(wert, t, by) {
   const statusZeit = zeitpunkt(wert[2], t);
   const code = ganz(wert[3]);
   const ordnung = ganz(wert[4]);
-  const einheit = da(6) ? textOderNull(wert[6]) : null;
+  const einheitRoh = da(6) ? textOderNull(wert[6]) : null;
+  const einheit = typeof einheitRoh === 'string' ? kuerzen(einheitRoh, GRENZEN.einheit) : einheitRoh;
   const status = !da(7) ? STATUS.offen : typeof wert[7] === 'string' && STATUS_ALLE.has(wert[7]) ? wert[7] : null;
   const inhaltZeit = da(8) ? zeitpunkt(wert[8], t) : statusZeit;
   const notiz = da(9) ? text(wert[9]) : '';
-  const ean = da(10) ? textOderNull(wert[10]) : null;
-  const statusVon = da(11) ? text(wert[11]) : by;
-  const inhaltVon = da(12) ? text(wert[12]) : by;
+  const ean = da(10) ? eanOderNull(wert[10]) : null;
+  const statusVon = da(11) ? urheber(wert[11], by) : by;
+  const inhaltVon = da(12) ? urheber(wert[12], by) : by;
   if (id === null || name === null || statusZeit === null || code === null || ordnung === null || einheit === undefined
     || status === null || inhaltZeit === null || notiz === null || ean === undefined || statusVon === null
     || inhaltVon === null) return null;
@@ -202,7 +216,8 @@ export function notizLesen(wert, t, by) {
   if (!Array.isArray(wert) || wert.length < 2) return null;
   const inhalt = text(wert[0]);
   const zeit = zeitpunkt(wert[1], t);
-  const von = wert.length > 2 ? text(wert[2]) : by;
+  // Urheber nur als gültige Kennung (AP-129, L3), sonst fällt die Notiz weg.
+  const von = wert.length > 2 ? kennung(wert[2]) : by;
   return inhalt === null || zeit === null || von === null ? null : [kuerzen(inhalt, GRENZEN.text), zeit, von];
 }
 

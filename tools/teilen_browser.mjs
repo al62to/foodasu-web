@@ -86,7 +86,7 @@ const fremd = (anfragen) => anfragen.filter((adresse) => new URL(adresse).origin
 console.log('## 1 Testfälle im Browser');
 {
   // Kleiner Server nur für die Dateien, die die Prüfung braucht (Kern, Prüflogik, Testfälle, fflate).
-  const ERLAUBT = [/^\/src\/skripte\/teilen\/[\w]+\.mjs$/, /^\/tools\/teilen\/pruefung\.mjs$/, /^\/tools\/teilen\/testfaelle\.json$/, /^\/src\/daten\/teilen_app\.json$/, /^\/node_modules\/fflate\/umd\/index\.js$/];
+  const ERLAUBT = [/^\/src\/skripte\/teilen\/[\w]+\.mjs$/, /^\/tools\/teilen\/pruefung\.mjs$/, /^\/tools\/teilen\/testfaelle\.json$/, /^\/tools\/teilen\/link_grenzfaelle\.json$/, /^\/src\/daten\/teilen_app\.json$/, /^\/node_modules\/fflate\/umd\/index\.js$/];
   const ARTEN = { '.mjs': 'text/javascript', '.js': 'text/javascript', '.json': 'application/json', '.html': 'text/html' };
   const server = createServer((anfrage, antwort) => {
     const pfad = normalize(decodeURIComponent(new URL(anfrage.url, 'http://x').pathname));
@@ -104,10 +104,11 @@ console.log('## 1 Testfälle im Browser');
   seite.on('pageerror', (f) => seitenFehler.push(f.message));
   await seite.goto(`${adresse}/`);
   const ergebnis = await seite.evaluate(async () => {
-    const { pruefeTestfaelle } = await import('/tools/teilen/pruefung.mjs');
+    const { pruefeTestfaelle, pruefeGrenzfaelle } = await import('/tools/teilen/pruefung.mjs');
     const daten = await (await fetch('/tools/teilen/testfaelle.json')).json();
     const app = await (await fetch('/src/daten/teilen_app.json')).json();
-    return pruefeTestfaelle(daten, app);
+    const grenzen = await (await fetch('/tools/teilen/link_grenzfaelle.json')).json();
+    return { ...(await pruefeTestfaelle(daten, app)), grenzen: await pruefeGrenzfaelle(grenzen) };
   });
   const version = await browser.version();
   for (const weg of ['strom', 'bibliothek']) {
@@ -116,6 +117,11 @@ console.log('## 1 Testfälle im Browser');
     const alle = Object.values(arten).reduce((s, [, z]) => s + z, 0);
     pruefe(gut === alle && alle > 0, `${version}, ${weg === 'strom' ? 'DecompressionStream' : 'fflate'}: ${Object.entries(arten).map(([art, [g, z]]) => `${art} ${g}/${z}`).join(', ')}`);
   }
+  for (const weg of ['strom', 'bibliothek']) {
+    const [g, z] = ergebnis.grenzen.zahlen[weg];
+    pruefe(g === z && z === 32, `${version}, ${weg === 'strom' ? 'DecompressionStream' : 'fflate'}: Grenzfälle der App ${g}/${z} gelesen wie in der App`);
+  }
+  for (const befund of ergebnis.grenzen.befunde) pruefe(false, `Grenzfall im Browser: ${befund}`);
   for (const befund of ergebnis.befunde) pruefe(false, `Testfall im Browser: ${befund}`);
   pruefe(seitenFehler.length === 0, `keine Fehler auf der Seite der Testfälle (${seitenFehler.join('; ')})`);
   await seite.close();
@@ -556,7 +562,13 @@ console.log('\n## 8 Seiten ohne Liste');
   const profil = fall('Profil');
   const gross = fall('Kodierung über 8192 Zeichen');
   const neuer = fall('Unbekannte Art der Kodierung');
+  const grenzen = JSON.parse(readFileSync(join(wurzel, 'tools', 'teilen', 'link_grenzfaelle.json'), 'utf8')).faelle;
+  const grenz = (name) => `${BASIS}/l/#${grenzen.find((f) => f.name === name).link.split('#')[1]}`;
   for (const [name, adresse, titel] of [
+    ['Grenzfall tiefe_5000 (AP-129)', grenz('tiefe_5000'), 'Dieser Link ist leider unvollständig.'],
+    ['Grenzfall tiefe_32000 (AP-129)', grenz('tiefe_32000'), 'Dieser Link ist leider unvollständig.'],
+    ['Grenzfall tiefe_im_feld (AP-129)', grenz('tiefe_im_feld'), 'Dieser Link ist leider unvollständig.'],
+    ['Grenzfall entpackbombe (AP-129)', grenz('entpackbombe'), 'Dieser Link ist leider unvollständig.'],
     ['kein #', `${BASIS}/l/`, 'Einkaufsliste'],
     ['kaputt', `${BASIS}/l/#1ab$cd`, 'Dieser Link ist leider unvollständig.'],
     ['zu groß', `${BASIS}/l/#${gross.kodierung}`, 'Dieser Link ist leider unvollständig.'],
